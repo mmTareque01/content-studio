@@ -20,7 +20,8 @@ const shotAt = (cues: Cue[], frame: number, fps: number, punch: boolean): Shot =
 	let s: Shot = {scale: 1, x: 50, y: 38};
 	cues.forEach((c, i) => {
 		const start = Math.round(c.from * fps);
-		if (frame < start) return;
+		// Minimal type should never jolt the camera.
+		if (frame < start || c.type === 'text') return;
 		const tgt = target(c, i, punch);
 		const p = spring({frame: frame - start, fps, config: c.type === 'zoom' ? {damping: 30, stiffness: 60} : SPRING.slam});
 		s = {scale: s.scale + (tgt.scale - s.scale) * p, x: s.x + (tgt.x - s.x) * p, y: s.y + (tgt.y - s.y) * p};

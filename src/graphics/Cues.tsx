@@ -2,13 +2,13 @@ import React from 'react';
 import {AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Cue} from '../types';
 import {EmojiBurst, Rays, Sparkles} from './Particles';
-import {DISPLAY, FONT, clamp, useEnter} from './theme';
+import {DISPLAY, FONT, SERIF, clamp, useEnter} from './theme';
 
 type C<T extends Cue['type']> = Extract<Cue, {type: T}>;
 type Colors = {accent: string; accent2: string};
 
 // Cues drawn over the whole frame (above the cutout person) instead of as a card in the upper area.
-export const OVERLAY_TYPES = new Set<Cue['type']>(['burst', 'pointer', 'sticker']);
+export const OVERLAY_TYPES = new Set<Cue['type']>(['burst', 'pointer', 'sticker', 'text']);
 
 const stroke = (px: number): React.CSSProperties => ({WebkitTextStroke: `${px}px rgba(0,0,0,0.9)`, paintOrder: 'stroke fill'});
 const gradText = (a: string, b: string): React.CSSProperties => ({
@@ -592,6 +592,55 @@ const Sticker: React.FC<{cue: C<'sticker'>} & Colors> = ({cue, accent, accent2})
 	);
 };
 
+// ---------- minimal type ----------
+
+const TEXT_POS = {top: {top: 260}, center: {top: '50%', transform: 'translateY(-50%)'}, bottom: {bottom: 470}} as const;
+
+// Letters drift up out of a blur one after another; the tracking keeps opening slowly while it holds.
+const Letters: React.FC<{text: string; delay: number; step: number; style: React.CSSProperties}> = ({text, delay, step, style}) => {
+	const frame = useCurrentFrame();
+	return (
+		<div style={style}>
+			{[...text].map((ch, i) => {
+				const p = interpolate(frame - delay - i * step, [0, 16], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+				return (
+					<span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: p, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined, transform: `translateY(${(1 - p) * 18}px)`}}>
+						{ch}
+					</span>
+				);
+			})}
+		</div>
+	);
+};
+
+const TextCue: React.FC<{cue: C<'text'>; dur: number} & Colors> = ({cue, dur, accent2}) => {
+	const frame = useCurrentFrame();
+	const caps = cue.look === 'caps';
+	const align = cue.align ?? (caps ? 'left' : 'center');
+	const pos = cue.pos ?? (caps ? 'bottom' : 'center');
+	const exit = interpolate(frame, [dur - 10, dur], [1, 0], clamp);
+	const track = interpolate(frame, [0, dur], [0, 1], clamp);
+	const shadow = '0 2px 30px rgba(0,0,0,0.7), 0 1px 4px rgba(0,0,0,0.6)';
+	const ruleW = interpolate(frame, [4, 26], [0, 120], {...clamp, easing: Easing.out(Easing.cubic)});
+
+	const main: React.CSSProperties = caps
+		? {fontFamily: FONT, fontWeight: 700, fontSize: 46, letterSpacing: `${0.28 + track * 0.05}em`, textTransform: 'uppercase', color: '#fff'}
+		: {fontFamily: SERIF, fontStyle: 'italic', fontWeight: 600, fontSize: 150, lineHeight: 1.0, letterSpacing: `${-0.01 + track * 0.025}em`, color: '#fff'};
+	const sub: React.CSSProperties = caps
+		? {fontFamily: SERIF, fontStyle: 'italic', fontWeight: 600, fontSize: 104, lineHeight: 1.05, color: '#fff', marginTop: 8}
+		: {fontFamily: FONT, fontWeight: 700, fontSize: 40, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.92)', marginTop: 28};
+
+	return (
+		<AbsoluteFill style={{opacity: exit, filter: exit < 1 ? `blur(${(1 - exit) * 8}px)` : undefined}}>
+			<div style={{position: 'absolute', left: 84, right: 84, textAlign: align, textShadow: shadow, ...TEXT_POS[pos]}}>
+				{caps ? <div style={{width: ruleW, height: 3, background: accent2, marginBottom: 22, marginLeft: align === 'center' ? 'auto' : 0, marginRight: align === 'center' ? 'auto' : 0, borderRadius: 2}} /> : null}
+				<Letters text={cue.text} delay={0} step={caps ? 0.8 : 1.4} style={main} />
+				{cue.sub ? <Letters text={cue.sub} delay={caps ? 10 : 16} step={caps ? 1.2 : 0.6} style={sub} /> : null}
+			</div>
+		</AbsoluteFill>
+	);
+};
+
 // ---------- scenes ----------
 
 // Frames a scene keeps showing past its `to`, so the next scene crossfades over it instead of over black.
@@ -668,6 +717,7 @@ const Body: React.FC<{cue: Cue} & Colors> = ({cue, ...colors}) => {
 			return <EmojiBurst emoji={Array.isArray(cue.emoji) ? cue.emoji : [cue.emoji]} count={cue.count ?? 22} mode={cue.mode ?? 'explode'} seed={Math.round(cue.from * 10)} />;
 		case 'zoom':
 		case 'scene':
+		case 'text': // drawn by CueView, it needs the cue duration
 			return null;
 	}
 };
@@ -682,6 +732,7 @@ export const CueView: React.FC<{cue: Cue; accent: string; accent2: string; dur: 
 	const vars = dark ? ({'--glass': 'rgba(8,6,16,0.62)'} as React.CSSProperties) : {};
 
 	if (cue.type === 'zoom' || cue.type === 'scene') return null;
+	if (cue.type === 'text') return <TextCue cue={cue} dur={dur} accent={accent} accent2={accent2} />;
 	if (OVERLAY_TYPES.has(cue.type)) {
 		return (
 			<AbsoluteFill style={{...vars, fontFamily: FONT, opacity: exit, transform: `scale(${1 + (1 - exit) * 0.08})`}}>

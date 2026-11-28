@@ -73,6 +73,7 @@ Or just say *"make a video from inbox/ai-future.m4a"* and Claude picks the searc
 
 ```json
 {
+  "style": "hype",               // or "cinematic": calm camera, film grade, no sfx / progress bar / light leaks, fade out
   "accent": "#7C5CFF",
   "accent2": "#FFE14D",          // emphasis / gradient color
   "background": null,            // or "assets/backgrounds/city.mp4" / ".jpg" (default: animated studio)
@@ -82,6 +83,7 @@ Or just say *"make a video from inbox/ai-future.m4a"* and Claude picks the searc
   "captionStyle": "pop",         // "pop" = words appear as spoken, "box" = full line + highlight
   "sfx": true, "sfxVolume": 0.35, // auto whoosh/pop/ding/impact per cue
   "punch": true,                 // snap-zoom the camera on every cue
+  "calm": false,                 // true = steady camera (no drift, punches or zooms): clean cinematic edits
   "film": true,                  // grain, vignette, light-leak flash on cuts
   "progress": true,              // progress bar on top
   "cues": [
@@ -100,10 +102,35 @@ Or just say *"make a video from inbox/ai-future.m4a"* and Claude picks the searc
     {"from": 26, "to": 29, "type": "rating", "title": "Verdict", "items": [{"label": "Taste", "value": 4.5}]},
     {"from": 29, "to": 32, "type": "bars", "title": "Price", "items": [{"label": "Here", "value": 48}, {"label": "Mall", "value": 95}], "suffix": "¥"},
     {"from": 0, "to": 2.5, "type": "location", "place": "Chengdu", "sub": "Hidden gem", "pos": "bottom"},
-    {"from": 32, "to": 35, "type": "cta", "text": "Would you try it? 👇", "handle": "@you"}
+    {"from": 32, "to": 35, "type": "cta", "text": "Would you try it? 👇", "handle": "@you"},
+    {"from": 3, "to": 5.5, "type": "text", "look": "caps", "text": "6:40 PM", "sub": "Dinner first"}
   ]
 }
 ```
+
+### Cinematic edits: cut list, grade, music on the beat
+For footage (`"footage": true`) you can cut the clip into shots instead of playing it straight through:
+```json
+{
+  "style": "cinematic",
+  "grade": "film",                       // film (teal shadows, warm highlights) / warm / cool / mono / none
+  "music": "assets/music/track.mp3", "musicStart": 12.0, "musicVolume": 0.6,
+  "clipVolume": 0.2,                     // the footage's own ambient sound under the music
+  "endFade": 0.8,                        // seconds of fade to black
+  "clips": [
+    {"start": 57.9, "length": 1.5, "transition": "dip"},   // seconds into the source, seconds on screen
+    {"start": 0.3,  "length": 1.5},                          // hard cut (default)
+    {"start": 23.0, "length": 2.25, "transition": "fade"},   // fade / dip / whip / zoom
+    {"start": 40.0, "length": 3.0, "speed": 0.5, "move": "out"}
+  ]
+}
+```
+Shots play back to back and every cue time is on the edited timeline. To cut on the beat:
+```bash
+.venv/bin/python scripts/beats.py public/assets/music/track.mp3          # tempo, beat times, strongest hits
+.venv/bin/python scripts/make-music.py out.wav --bpm 80 --bars 10        # free synthesized lofi bed if you have no track
+```
+The final render is leveled to -14 LUFS.
 Times are seconds in the *prepared* (silence-cut) video. `at` makes list items appear exactly when spoken.
 Cues may overlap (e.g. a `sticker`/`pointer`/`burst`/`zoom` on top of a card).
 Every cue also accepts `pos` (`top`/`center`/`bottom`, card cues), `sfx: false`, `shake: true`.
@@ -120,6 +147,7 @@ Every cue also accepts `pos` (`top`/`center`/`bottom`, card cues), `sfx: false`,
 | `rating` / `bars` | star ratings / animated bar chart |
 | `location` | pin drop + typed place name |
 | `cta` | follow button with animated cursor click + hearts |
+| `text` | minimal cinematic type, letters blur in: `look` `serif` (title) or `caps` (timestamp/chapter label), `sub`, `align` |
 
 Sound effects live in `public/assets/sfx/` (regenerate with `scripts/make-sfx.sh`).
 

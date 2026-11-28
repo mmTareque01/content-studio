@@ -13,13 +13,14 @@ const sinceCue = (cues: Cue[], frame: number, fps: number) => {
 	return best;
 };
 
-export const Film: React.FC<{cues: Cue[]; accent: string; accent2: string}> = ({cues, accent, accent2}) => {
+// `leaks: false` keeps only grain + vignette (cinematic): no colored flares or white flash on cues.
+export const Film: React.FC<{cues: Cue[]; accent: string; accent2: string; leaks?: boolean}> = ({cues, accent, accent2, leaks = true}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const t = frame / fps;
 	const since = sinceCue(cues, frame, fps);
-	const flash = interpolate(since, [0, 1, 7], [0.0, 0.32, 0], clamp);
-	const leak = 0.1 + interpolate(since, [0, 4, 30], [0, 0.5, 0], clamp);
+	const flash = leaks ? interpolate(since, [0, 1, 7], [0.0, 0.32, 0], clamp) : 0;
+	const leak = leaks ? 0.1 + interpolate(since, [0, 4, 30], [0, 0.5, 0], clamp) : 0;
 
 	return (
 		<AbsoluteFill style={{pointerEvents: 'none'}}>
@@ -53,7 +54,7 @@ export const Film: React.FC<{cues: Cue[]; accent: string; accent2: string}> = ({
 			{/* Vignette */}
 			<AbsoluteFill style={{background: 'radial-gradient(ellipse 90% 75% at 50% 45%, transparent 55%, rgba(0,0,0,0.55) 100%)'}} />
 			{/* Grain */}
-			<AbsoluteFill style={{opacity: 0.13, mixBlendMode: 'overlay'}}>
+			<AbsoluteFill style={{opacity: leaks ? 0.13 : 0.09, mixBlendMode: 'overlay'}}>
 				<svg width="100%" height="100%">
 					<filter id="grain">
 						<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={frame % 12} stitchTiles="stitch" />

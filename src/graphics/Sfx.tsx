@@ -39,6 +39,8 @@ const hitsFor = (c: Cue, fps: number): Hit[] => {
 			return [{at: 0, sound: 'whoosh', vol: 0.5}];
 		case 'scene':
 			return [{at: 0, sound: 'whoosh', vol: 0.4}];
+		case 'text':
+			return [{at: 0, sound: 'whoosh', vol: 0.25}];
 	}
 };
 

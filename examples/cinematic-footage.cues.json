@@ -1,0 +1,36 @@
+{
+  "style": "cinematic",
+  "accent": "#E8A04A",
+  "accent2": "#F2C27B",
+  "background": null,
+  "footage": true,
+  "grade": "film",
+  "music": "assets/music/lofi-80bpm.wav",
+  "musicVolume": 0.6,
+  "clipVolume": 0.18,
+  "clips": [
+    {"start": 57.9, "length": 1.5, "transition": "dip"},
+    {"start": 31.3, "length": 1.5},
+    {"start": 0.3,  "length": 1.5},
+    {"start": 4.2,  "length": 1.5},
+    {"start": 8.3,  "length": 1.5},
+    {"start": 10.6, "length": 1.5},
+    {"start": 23.0, "length": 2.25, "transition": "fade"},
+    {"start": 26.0, "length": 1.5},
+    {"start": 29.0, "length": 2.25},
+    {"start": 34.5, "length": 1.5},
+    {"start": 39.6, "length": 1.5},
+    {"start": 42.4, "length": 1.5},
+    {"start": 46.0, "length": 2.25},
+    {"start": 52.3, "length": 2.25, "transition": "fade"},
+    {"start": 55.0, "length": 2.25},
+    {"start": 59.6, "length": 3.75}
+  ],
+  "cues": [
+    {"from": 0.35, "to": 2.85, "type": "text", "text": "An evening", "sub": "on a Chinese campus"},
+    {"from": 3.1, "to": 5.7, "type": "text", "look": "caps", "text": "6:40 PM", "sub": "Dinner first"},
+    {"from": 9.25, "to": 11.9, "type": "text", "look": "caps", "text": "8:30 PM", "sub": "The long way home"},
+    {"from": 21.95, "to": 24.4, "type": "text", "look": "caps", "text": "10:00 PM", "sub": "Dorm lights on"},
+    {"from": 26.5, "to": 29.6, "type": "text", "text": "Would you", "sub": "study here?"}
+  ]
+}
